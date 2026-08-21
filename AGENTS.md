@@ -297,9 +297,9 @@ Feature owners write focused tests; Quality audits coverage and owns end-to-end 
 
 Maintain this ledger whenever multiple agents are active:
 
-| Story  | Owner         | Reviewer                  | Dependencies | Shared files                       | Status |
-| ------ | ------------- | ------------------------- | ------------ | ---------------------------------- | ------ |
-| US-001 | Primary agent | Quality/Integration agent | None         | Project config, router, tokens, CI | Review |
+| Story  | Owner         | Reviewer                  | Dependencies | Shared files                      | Status |
+| ------ | ------------- | ------------------------- | ------------ | --------------------------------- | ------ |
+| US-002 | Primary agent | Quality/Integration agent | US-001       | Domain, IndexedDB, provider, form | Review |
 
 Statuses are `Backlog`, `Ready`, `In progress`, `Review`, `Blocked`, or `Done`. Chat history is not a substitute for the ledger or an ADR.
 
@@ -321,6 +321,15 @@ A story is Done only when:
 PR CI must use the frozen lockfile and run formatting, lint, typecheck, unit/integration tests, production build, bundle-budget checks, and critical Playwright tests. Deployment credentials belong in environment-managed secrets. Preview deployment is required before production promotion.
 
 ## 9. Delivery plan
+
+### Phase completion protocol
+
+After every phase is completed:
+
+1. Run the full quality gate and resolve failures or record environment-only review items.
+2. Update the coordination ledger, ADRs, README, and QA evidence for the delivered scope.
+3. Review `git diff` and `git diff --check` to ensure only intended files are included.
+4. Create one coherent Git commit describing the completed phase. Do not push it to a remote unless the user explicitly requests a push.
 
 ### Phase 0 - Foundation
 

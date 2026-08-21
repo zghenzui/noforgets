@@ -2,8 +2,34 @@ import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
-  await page.evaluate(() => localStorage.clear());
+  await page.evaluate(async () => {
+    localStorage.clear();
+    await new Promise<void>((resolve, reject) => {
+      const request = indexedDB.deleteDatabase('noforgets');
+      request.onsuccess = () => resolve();
+      request.onerror = () => reject(request.error);
+      request.onblocked = () =>
+        reject(new Error('IndexedDB deletion was blocked'));
+    });
+  });
   await page.reload();
+});
+
+test('creates a daily routine and keeps it after reload', async ({ page }) => {
+  await page.getByRole('button', { name: 'Get started' }).click();
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: 'Create a routine' })
+    .click();
+  await page.getByLabel('Routine name').fill('Water the flowers');
+  await page.getByRole('button', { name: 'Save routine' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Water the flowers' }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole('heading', { name: 'Water the flowers' }),
+  ).toBeVisible();
 });
 
 test('onboards once and navigates the empty application', async ({ page }) => {

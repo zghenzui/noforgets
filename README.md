@@ -39,10 +39,10 @@ pnpm test:e2e
 
 ## Architecture
 
-This is a static Vite/React application. Domain code remains independent of React and storage. Routine data will be local to IndexedDB beginning in US-002; the current story stores only the versioned onboarding preference in localStorage.
+This is a static Vite/React application. Domain code remains independent of React and storage. Routine and schedule aggregates are stored transactionally in IndexedDB through a repository boundary. Small preferences such as onboarding completion remain in localStorage.
 
 Secondary routes are lazy-loaded. The production host must rewrite unknown application paths to `/index.html`. Architecture decisions and measurable quality budgets are in [`docs/adr`](./docs/adr).
 
 ## Current story
 
-US-001 establishes onboarding, Today/Routines/Settings navigation, accessible empty states, system-aware themes, quality tooling, and CI. The `Create a routine` destination is intentionally a useful placeholder until US-002.
+US-002 adds the daily-routine creation flow, Unicode-aware validation, unsaved-change protection, typed storage errors, transactional IndexedDB persistence, and populated Today/Routines views.

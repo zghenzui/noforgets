@@ -151,6 +151,15 @@ p {
 .button--quiet:hover {
   background: var(--surface-muted);
 }
+.button--danger {
+  background: #a83d34;
+  color: #fff;
+}
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+  transform: none;
+}
 .button--large {
   min-height: 52px;
   padding-inline: 1.4rem;
@@ -256,6 +265,9 @@ p {
   max-width: 36rem;
   font-size: clamp(1rem, 2vw, 1.2rem);
 }
+.page-heading--compact {
+  margin-bottom: 2rem;
+}
 
 .empty-card,
 .message-card {
@@ -308,6 +320,170 @@ p {
   color: var(--accent);
   font-size: 0.78rem;
   font-weight: 800;
+}
+
+.routine-form {
+  max-width: 38rem;
+  padding: clamp(1.25rem, 5vw, 2.5rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.field {
+  display: grid;
+  gap: 0.55rem;
+}
+.field-label-row,
+.field-support {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.field-label-row label {
+  font-weight: 800;
+}
+.field-label-row span,
+.field-support {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.field input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--canvas);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+}
+.field input[aria-invalid='true'] {
+  border-color: #a83d34;
+}
+.field-error {
+  color: #a83d34;
+  font-weight: 700;
+}
+.schedule-summary {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.75rem 0;
+  padding: 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+}
+.schedule-summary > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.schedule-summary dt {
+  color: var(--muted);
+}
+.schedule-summary dd {
+  margin: 0;
+  font-weight: 750;
+  text-align: right;
+}
+.form-actions,
+.dialog-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+.form-alert,
+.status-banner {
+  max-width: 38rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, #a83d34 50%, var(--border));
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, #a83d34 8%, var(--surface));
+}
+.form-alert p,
+.status-banner {
+  margin-bottom: 0;
+}
+.status-banner {
+  border-color: var(--border);
+  background: var(--surface-muted);
+  color: var(--text);
+  font-weight: 700;
+}
+.dialog-backdrop {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(10 16 12 / 58%);
+}
+.confirm-dialog {
+  width: min(100%, 30rem);
+  padding: clamp(1.25rem, 5vw, 2rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.routine-section {
+  max-width: 46rem;
+}
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.section-heading h2 {
+  margin: 0;
+}
+.section-heading span {
+  display: grid;
+  place-items: center;
+  min-width: 2rem;
+  min-height: 2rem;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--muted);
+  font-weight: 800;
+}
+.routine-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.routine-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.routine-card h3,
+.routine-card p {
+  margin: 0;
+}
+.routine-card h3 {
+  font-size: 1.05rem;
+}
+.routine-card p {
+  margin-top: 0.2rem;
+  font-size: 0.9rem;
+}
+.routine-dot {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
 }
 
 .welcome-page {
@@ -444,6 +620,13 @@ p {
   .settings-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     max-width: 58rem;
+  }
+}
+
+@media (min-width: 30rem) {
+  .form-actions,
+  .dialog-actions {
+    flex-direction: row;
   }
 }
 
