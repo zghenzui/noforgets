@@ -182,9 +182,6 @@ export function TodayPage() {
         </div>
       ) : routines.length > 0 ? (
         <section className="empty-card" aria-labelledby="nothing-due-title">
-          <div className="empty-symbol" aria-hidden="true">
-            <span>○</span>
-          </div>
           <h2 id="nothing-due-title">Nothing due today</h2>
           <p>
             Your routines are resting today. See everything in Routines or
