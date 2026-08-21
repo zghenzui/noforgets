@@ -134,3 +134,38 @@ test('manages an interval routine and its completion history', async ({
     page.getByRole('heading', { name: 'No routines yet' }),
   ).toBeVisible();
 });
+
+test('keeps the shell and local routine workflow available offline', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  test.skip(
+    browserName !== 'chromium',
+    'Offline service-worker journey is covered in Chromium; core persistence runs in every engine.',
+  );
+  await page.getByRole('button', { name: 'Skip introduction' }).click();
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  if (!(await page.evaluate(() => Boolean(navigator.serviceWorker.controller))))
+    await page.reload();
+  expect(
+    await page.evaluate(async () => Boolean(await caches.match('/index.html'))),
+  ).toBe(true);
+  await context.setOffline(true);
+  await expect(page.getByText(/You’re offline/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
+  await page.getByRole('link', { name: 'Create a routine' }).first().click();
+  await page.getByLabel('Routine name').fill('Offline vitamins');
+  await page.getByRole('button', { name: 'Save routine' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Offline vitamins' }),
+  ).toBeVisible();
+  await page
+    .getByRole('button', { name: 'Mark Offline vitamins done' })
+    .click();
+  await expect(
+    page.getByRole('button', { name: 'Undo completion for Offline vitamins' }),
+  ).toBeVisible();
+  await context.setOffline(false);
+});

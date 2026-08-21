@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { Icon } from '../ui/icons';
+import { PwaStatus } from './PwaStatus';
 
 const navigation = [
   { to: '/today', label: 'Today', icon: 'today' as const },
@@ -13,6 +14,7 @@ export function AppShell() {
       <a className="skip-link" href="#main-content">
         Skip to main content
       </a>
+      <PwaStatus />
       <header className="site-header">
         <NavLink className="brand" to="/today" aria-label="NoForgets home">
           <span className="brand-mark" aria-hidden="true">

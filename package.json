@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/generate-service-worker.mjs",
     "preview": "vite preview",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -19,7 +19,8 @@
     "test:ci": "vitest run --coverage",
     "test:e2e": "playwright test",
     "budget": "node scripts/check-bundle-budget.mjs",
-    "check": "corepack pnpm format:check && corepack pnpm lint && corepack pnpm typecheck && corepack pnpm test:ci && corepack pnpm build && corepack pnpm budget"
+    "pwa:check": "node scripts/check-pwa-output.mjs",
+    "check": "corepack pnpm format:check && corepack pnpm lint && corepack pnpm typecheck && corepack pnpm test:ci && corepack pnpm build && corepack pnpm budget && corepack pnpm pwa:check"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",

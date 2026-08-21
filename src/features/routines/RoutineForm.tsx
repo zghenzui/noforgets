@@ -77,6 +77,14 @@ export function RoutineForm({
             ? initial.schedule.intervalDays
             : 2,
         ));
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('noforgets:dirty', { detail: dirty }));
+    return () => {
+      window.dispatchEvent(
+        new CustomEvent('noforgets:dirty', { detail: false }),
+      );
+    };
+  }, [dirty]);
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (validation || saving) return;

@@ -41,8 +41,8 @@ pnpm test:e2e
 
 This is a static Vite/React application. Domain code remains independent of React and storage. Routine and schedule aggregates are stored transactionally in IndexedDB through a repository boundary. Small preferences such as onboarding completion remain in localStorage.
 
-Secondary routes are lazy-loaded. The production host must rewrite unknown application paths to `/index.html`. Architecture decisions and measurable quality budgets are in [`docs/adr`](./docs/adr).
+The production host must rewrite unknown application paths to `/index.html`. The PWA build precaches the complete application shell so every local workflow is available after one online load. Architecture decisions and measurable quality budgets are in [`docs/adr`](./docs/adr).
 
 ## Current story
 
-Phase 2 is complete: users can create daily, selected-weekday, and every-N-days routines; browse and edit every routine; pause or resume without shifting its cadence; delete safely; and inspect completion history. All domain state remains local in IndexedDB. Existing schema v2 is structurally compatible with the schedule union, so Phase 2 requires no database migration.
+Phase 3 implementation is in review. The production build is installable, precaches a bounded offline shell, communicates connectivity, defers updates around unsaved forms, and includes provider-neutral SPA/security/cache configuration. Local automated gates pass; production deployment, Lighthouse, CI Firefox, and real Safari evidence remain release approvals documented in the checklist.
