@@ -28,7 +28,13 @@ function repository(
     .fn<(value: RoutineWithSchedule) => Promise<void>>()
     .mockResolvedValue(undefined),
 ): RoutineRepository {
-  return { create, list: vi.fn().mockResolvedValue([]) };
+  return {
+    create,
+    list: vi.fn().mockResolvedValue([]),
+    listCompletions: vi.fn().mockResolvedValue([]),
+    complete: vi.fn().mockResolvedValue(undefined),
+    undoCompletion: vi.fn().mockResolvedValue(undefined),
+  };
 }
 
 describe('CreateRoutinePage', () => {

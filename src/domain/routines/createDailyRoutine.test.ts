@@ -14,6 +14,9 @@ describe('createDailyRoutine', () => {
     const repository: RoutineRepository = {
       create,
       list: vi.fn().mockResolvedValue([]),
+      listCompletions: vi.fn().mockResolvedValue([]),
+      complete: vi.fn().mockResolvedValue(undefined),
+      undoCompletion: vi.fn().mockResolvedValue(undefined),
     };
     const result = await createDailyRoutine(
       { title: '  Water flowers  ' },
@@ -45,6 +48,9 @@ describe('createDailyRoutine', () => {
     const repository: RoutineRepository = {
       create,
       list: vi.fn().mockResolvedValue([]),
+      listCompletions: vi.fn().mockResolvedValue([]),
+      complete: vi.fn().mockResolvedValue(undefined),
+      undoCompletion: vi.fn().mockResolvedValue(undefined),
     };
     await expect(
       createDailyRoutine(

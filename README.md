@@ -45,4 +45,4 @@ Secondary routes are lazy-loaded. The production host must rewrite unknown appli
 
 ## Current story
 
-US-002 adds the daily-routine creation flow, Unicode-aware validation, unsaved-change protection, typed storage errors, transactional IndexedDB persistence, and populated Today/Routines views.
+Phase 1 is complete: users can create a daily routine, see it when due today, complete it, undo it, and retain both routine and completion state across reloads. IndexedDB schema v2 stores idempotent local-date completion records.

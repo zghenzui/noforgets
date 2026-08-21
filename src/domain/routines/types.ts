@@ -21,6 +21,13 @@ export interface RoutineWithSchedule {
   schedule: DailySchedule;
 }
 
+export interface Completion {
+  id: string;
+  routineId: RoutineId;
+  occurrenceLocalDate: LocalDate;
+  completedAt: string;
+}
+
 export interface CreateDailyRoutineInput {
   title: string;
   startLocalDate?: LocalDate;
@@ -29,5 +36,8 @@ export interface CreateDailyRoutineInput {
 export interface RoutineRepository {
   create(value: RoutineWithSchedule): Promise<void>;
   list(): Promise<readonly RoutineWithSchedule[]>;
+  listCompletions(localDate: LocalDate): Promise<readonly Completion[]>;
+  complete(value: Completion): Promise<void>;
+  undoCompletion(routineId: RoutineId, localDate: LocalDate): Promise<void>;
   subscribeStorageError?(listener: (error: Error) => void): () => void;
 }

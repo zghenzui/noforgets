@@ -1,4 +1,7 @@
 import type {
+  Completion,
+  LocalDate,
+  RoutineId,
   RoutineRepository,
   RoutineWithSchedule,
 } from '../domain/routines/types';
@@ -38,6 +41,47 @@ export class DexieRoutineRepository implements RoutineRepository {
         const schedule = schedules[index];
         return schedule ? [{ routine, schedule }] : [];
       });
+    } catch (error) {
+      throw mapStorageError(error);
+    }
+  }
+
+  async listCompletions(localDate: LocalDate): Promise<readonly Completion[]> {
+    try {
+      return await this.database.completions
+        .where('occurrenceLocalDate')
+        .equals(localDate)
+        .toArray();
+    } catch (error) {
+      throw mapStorageError(error);
+    }
+  }
+
+  async complete(value: Completion): Promise<void> {
+    try {
+      await this.database.transaction(
+        'rw',
+        this.database.completions,
+        async () => {
+          const existing = await this.database.completions
+            .where('[routineId+occurrenceLocalDate]')
+            .equals([value.routineId, value.occurrenceLocalDate])
+            .first();
+          if (!existing) await this.database.completions.add(value);
+        },
+      );
+    } catch (error) {
+      if (error instanceof Error && error.name === 'ConstraintError') return;
+      throw mapStorageError(error);
+    }
+  }
+
+  async undoCompletion(
+    routineId: RoutineId,
+    localDate: LocalDate,
+  ): Promise<void> {
+    try {
+      await this.database.completions.delete(`${routineId}:${localDate}`);
     } catch (error) {
       throw mapStorageError(error);
     }

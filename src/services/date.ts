@@ -11,6 +11,15 @@ export function currentTimeZone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 }
 
+export function millisecondsUntilNextLocalDay(date: Date): number {
+  const nextMidnight = new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate() + 1,
+  );
+  return Math.max(1, nextMidnight.getTime() - date.getTime() + 50);
+}
+
 export function formatLocalDate(value: LocalDate): string {
   const [year, month, day] = value.split('-').map(Number);
   if (year === undefined || month === undefined || day === undefined)

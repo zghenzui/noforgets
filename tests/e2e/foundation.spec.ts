@@ -15,7 +15,9 @@ test.beforeEach(async ({ page }) => {
   await page.reload();
 });
 
-test('creates a daily routine and keeps it after reload', async ({ page }) => {
+test('creates, completes, reloads, and undoes a daily routine', async ({
+  page,
+}) => {
   await page.getByRole('button', { name: 'Get started' }).click();
   await page
     .getByRole('main')
@@ -29,6 +31,32 @@ test('creates a daily routine and keeps it after reload', async ({ page }) => {
   await page.reload();
   await expect(
     page.getByRole('heading', { name: 'Water the flowers' }),
+  ).toBeVisible();
+  await page
+    .getByRole('button', { name: 'Mark Water the flowers done' })
+    .click();
+  await expect(
+    page.getByRole('button', {
+      name: 'Undo completion for Water the flowers',
+    }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole('button', {
+      name: 'Undo completion for Water the flowers',
+    }),
+  ).toBeVisible();
+  await page
+    .getByRole('button', {
+      name: 'Undo completion for Water the flowers',
+    })
+    .click();
+  await expect(
+    page.getByRole('button', { name: 'Mark Water the flowers done' }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole('button', { name: 'Mark Water the flowers done' }),
   ).toBeVisible();
 });
 

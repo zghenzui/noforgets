@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import Dexie from 'dexie';
 import type {
   LocalDate,
   RoutineId,
@@ -50,7 +51,8 @@ describe('DexieRoutineRepository', () => {
       'first',
       'later',
     ]);
-    expect(await database.tables.map(({ name }) => name).sort()).toEqual([
+    expect(database.tables.map(({ name }) => name).sort()).toEqual([
+      'completions',
       'routines',
       'schedules',
     ]);
@@ -91,5 +93,54 @@ describe('DexieRoutineRepository', () => {
     });
     expect(await database.routines.count()).toBe(0);
     expect(await database.schedules.count()).toBe(0);
+  });
+
+  it('migrates a populated v1 database without losing routines', async () => {
+    const name = `noforgets-v1-${crypto.randomUUID()}`;
+    const legacy = new Dexie(name);
+    legacy.version(1).stores({
+      routines: '&id, status, createdAt, updatedAt, [status+createdAt]',
+      schedules: '&routineId, kind, startLocalDate, [kind+startLocalDate]',
+    });
+    const value = aggregate('legacy');
+    await legacy.table('routines').add(value.routine);
+    await legacy.table('schedules').add(value.schedule);
+    legacy.close();
+
+    const database = createDatabase(name);
+    const repository = new DexieRoutineRepository(database);
+    expect((await repository.list())[0]?.routine.id).toBe('legacy');
+    expect(await repository.listCompletions('2026-08-21' as LocalDate)).toEqual(
+      [],
+    );
+  });
+
+  it('persists completion idempotently and undoes only its local date', async () => {
+    const database = createDatabase();
+    const repository = new DexieRoutineRepository(database);
+    const first = {
+      id: 'same:2026-08-21',
+      routineId: 'same' as RoutineId,
+      occurrenceLocalDate: '2026-08-21' as LocalDate,
+      completedAt: '2026-08-21T08:00:00.000Z',
+    };
+    await repository.complete(first);
+    await repository.complete({
+      ...first,
+      completedAt: '2026-08-21T09:00:00.000Z',
+    });
+    await repository.complete({
+      ...first,
+      id: 'same:2026-08-22',
+      occurrenceLocalDate: '2026-08-22' as LocalDate,
+    });
+    expect(await database.completions.count()).toBe(2);
+    expect(
+      (await repository.listCompletions(first.occurrenceLocalDate))[0]
+        ?.completedAt,
+    ).toBe(first.completedAt);
+    await repository.undoCompletion(first.routineId, first.occurrenceLocalDate);
+    await repository.undoCompletion(first.routineId, first.occurrenceLocalDate);
+    expect(await database.completions.count()).toBe(1);
   });
 });

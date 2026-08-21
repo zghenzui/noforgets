@@ -299,7 +299,9 @@ Maintain this ledger whenever multiple agents are active:
 
 | Story  | Owner         | Reviewer                  | Dependencies | Shared files                      | Status |
 | ------ | ------------- | ------------------------- | ------------ | --------------------------------- | ------ |
-| US-002 | Primary agent | Quality/Integration agent | US-001       | Domain, IndexedDB, provider, form | Review |
+| US-002 | Primary agent | Quality/Integration agent | US-001       | Domain, IndexedDB, provider, form | Done   |
+| US-003 | Primary agent | Quality/Integration agent | US-002       | Today projection, lifecycle       | Done   |
+| US-004 | Primary agent | Quality/Integration agent | US-003       | Completions, migration, UI        | Done   |
 
 Statuses are `Backlog`, `Ready`, `In progress`, `Review`, `Blocked`, or `Done`. Chat history is not a substitute for the ledger or an ADR.
 

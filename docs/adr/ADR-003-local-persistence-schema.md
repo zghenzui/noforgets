@@ -5,14 +5,16 @@
 
 ## Decision
 
-Use Dexie over IndexedDB with schema version 1:
+Use Dexie over IndexedDB. Schema version 1 introduced:
 
 - `routines`: `&id, status, createdAt, updatedAt, [status+createdAt]`
 - `schedules`: `&routineId, kind, startLocalDate, [kind+startLocalDate]`
 
 A routine and its one-to-one schedule are written in one transaction. Domain code depends only on `RoutineRepository`; browser and Dexie errors are mapped to typed storage errors at the adapter boundary. Duplicate titles are allowed. IDs, not titles, enforce identity.
 
-Version 1 is the initial database creation, so it has no legacy transform. Every later schema change must increment the Dexie version, include a forward upgrade function when stored records need transformation, and add a fixture test that opens the previous version and verifies the upgrade. Never silently fall back to localStorage when IndexedDB fails.
+Schema version 2 adds `completions`: `&id, &[routineId+occurrenceLocalDate], routineId, occurrenceLocalDate, completedAt`. The new store needs no record transformation; a fixture test verifies that v1 routine and schedule records survive opening v2.
+
+Every later schema change must increment the Dexie version, include a forward upgrade function when stored records need transformation, and add a fixture test that opens the previous version and verifies the upgrade. Never silently fall back to localStorage when IndexedDB fails.
 
 ## Consequences
 
