@@ -143,4 +143,36 @@ describe('DexieRoutineRepository', () => {
     await repository.undoCompletion(first.routineId, first.occurrenceLocalDate);
     expect(await database.completions.count()).toBe(1);
   });
+
+  it('updates schedules, retains history, and cascades deletion', async () => {
+    const database = createDatabase();
+    const repository = new DexieRoutineRepository(database);
+    const value = aggregate('managed');
+    await repository.create(value);
+    await repository.complete({
+      id: 'managed:2026-08-21',
+      routineId: value.routine.id,
+      occurrenceLocalDate: '2026-08-21' as LocalDate,
+      completedAt: '2026-08-21T09:00:00.000Z',
+    });
+    await repository.update({
+      ...value,
+      routine: { ...value.routine, status: 'paused' },
+      schedule: {
+        routineId: value.routine.id,
+        kind: 'interval',
+        startLocalDate: '2026-08-21' as LocalDate,
+        timeZone: 'Europe/Kyiv',
+        intervalDays: 3,
+      },
+    });
+    expect((await repository.list())[0]).toMatchObject({
+      routine: { status: 'paused' },
+      schedule: { kind: 'interval', intervalDays: 3 },
+    });
+    expect(await repository.listHistory(value.routine.id)).toHaveLength(1);
+    await repository.delete(value.routine.id);
+    expect(await repository.list()).toEqual([]);
+    expect(await repository.listHistory(value.routine.id)).toEqual([]);
+  });
 });

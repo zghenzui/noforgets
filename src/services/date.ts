@@ -20,11 +20,11 @@ export function millisecondsUntilNextLocalDay(date: Date): number {
   return Math.max(1, nextMidnight.getTime() - date.getTime() + 50);
 }
 
-export function formatLocalDate(value: LocalDate): string {
+export function formatLocalDate(value: LocalDate, locale?: string): string {
   const [year, month, day] = value.split('-').map(Number);
   if (year === undefined || month === undefined || day === undefined)
     return value;
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(locale, {
     month: 'short',
     day: 'numeric',
     year: 'numeric',

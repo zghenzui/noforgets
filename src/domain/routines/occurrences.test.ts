@@ -52,4 +52,32 @@ describe('routine occurrences', () => {
       completedAt: '2026-08-21T20:00:00.000Z',
     });
   });
+
+  it('uses stable weekday identifiers and never schedules before the anchor', () => {
+    const value = routine('2024-03-10');
+    value.schedule = {
+      routineId: value.routine.id,
+      kind: 'weekdays',
+      startLocalDate: '2024-03-10' as LocalDate,
+      timeZone: 'America/New_York',
+      weekdays: [1, 3],
+    };
+    expect(isDueOn(value, '2024-03-11' as LocalDate)).toBe(true);
+    expect(isDueOn(value, '2024-03-12' as LocalDate)).toBe(false);
+    expect(isDueOn(value, '2024-03-06' as LocalDate)).toBe(false);
+  });
+
+  it('uses calendar days for intervals across leap day and DST', () => {
+    const value = routine('2024-02-29');
+    value.schedule = {
+      routineId: value.routine.id,
+      kind: 'interval',
+      startLocalDate: '2024-02-29' as LocalDate,
+      timeZone: 'America/New_York',
+      intervalDays: 2,
+    };
+    expect(isDueOn(value, '2024-03-02' as LocalDate)).toBe(true);
+    expect(isDueOn(value, '2024-03-10' as LocalDate)).toBe(true);
+    expect(isDueOn(value, '2024-03-11' as LocalDate)).toBe(false);
+  });
 });

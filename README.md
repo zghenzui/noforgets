@@ -45,4 +45,4 @@ Secondary routes are lazy-loaded. The production host must rewrite unknown appli
 
 ## Current story
 
-Phase 1 is complete: users can create a daily routine, see it when due today, complete it, undo it, and retain both routine and completion state across reloads. IndexedDB schema v2 stores idempotent local-date completion records.
+Phase 2 is complete: users can create daily, selected-weekday, and every-N-days routines; browse and edit every routine; pause or resume without shifting its cadence; delete safely; and inspect completion history. All domain state remains local in IndexedDB. Existing schema v2 is structurally compatible with the schedule union, so Phase 2 requires no database migration.

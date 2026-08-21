@@ -302,6 +302,11 @@ Maintain this ledger whenever multiple agents are active:
 | US-002 | Primary agent | Quality/Integration agent | US-001       | Domain, IndexedDB, provider, form | Done   |
 | US-003 | Primary agent | Quality/Integration agent | US-002       | Today projection, lifecycle       | Done   |
 | US-004 | Primary agent | Quality/Integration agent | US-003       | Completions, migration, UI        | Done   |
+| US-005 | Primary agent | Domain/Data + UI/UX agents | US-004      | Recurrence contracts and form     | Done   |
+| US-006 | Primary agent | Domain/Data agent          | US-005      | Calendar arithmetic and preview   | Done   |
+| US-007 | Primary agent | UI/UX agent                | US-006      | Details route, edit, summaries    | Done   |
+| US-008 | Primary agent | Quality/Integration agent  | US-007      | Status and transactional delete   | Done   |
+| US-009 | Primary agent | Quality/Integration agent  | US-008      | Completion history                | Done   |
 
 Statuses are `Backlog`, `Ready`, `In progress`, `Review`, `Blocked`, or `Done`. Chat history is not a substitute for the ledger or an ADR.
 

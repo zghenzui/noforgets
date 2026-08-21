@@ -27,6 +27,43 @@ export class DexieRoutineRepository implements RoutineRepository {
     }
   }
 
+  async update(value: RoutineWithSchedule): Promise<void> {
+    try {
+      await this.database.transaction(
+        'rw',
+        this.database.routines,
+        this.database.schedules,
+        async () => {
+          await this.database.routines.put(value.routine);
+          await this.database.schedules.put(value.schedule);
+        },
+      );
+    } catch (error) {
+      throw mapStorageError(error);
+    }
+  }
+
+  async delete(routineId: RoutineId): Promise<void> {
+    try {
+      await this.database.transaction(
+        'rw',
+        this.database.routines,
+        this.database.schedules,
+        this.database.completions,
+        async () => {
+          await this.database.routines.delete(routineId);
+          await this.database.schedules.delete(routineId);
+          await this.database.completions
+            .where('routineId')
+            .equals(routineId)
+            .delete();
+        },
+      );
+    } catch (error) {
+      throw mapStorageError(error);
+    }
+  }
+
   async list(): Promise<readonly RoutineWithSchedule[]> {
     try {
       const routines = (await this.database.routines.toArray()).sort(
@@ -52,6 +89,21 @@ export class DexieRoutineRepository implements RoutineRepository {
         .where('occurrenceLocalDate')
         .equals(localDate)
         .toArray();
+    } catch (error) {
+      throw mapStorageError(error);
+    }
+  }
+
+  async listHistory(routineId: RoutineId): Promise<readonly Completion[]> {
+    try {
+      return (
+        await this.database.completions
+          .where('routineId')
+          .equals(routineId)
+          .toArray()
+      ).sort((left, right) =>
+        right.occurrenceLocalDate.localeCompare(left.occurrenceLocalDate),
+      );
     } catch (error) {
       throw mapStorageError(error);
     }

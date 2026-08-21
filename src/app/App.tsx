@@ -13,6 +13,9 @@ const SettingsPage = lazy(() => import('../features/settings/SettingsPage'));
 const CreateRoutinePage = lazy(
   () => import('../features/routines/CreateRoutinePage'),
 );
+const RoutineDetailsPage = lazy(
+  () => import('../features/routines/RoutineDetailsPage'),
+);
 
 function InitialRoute() {
   return (
@@ -31,6 +34,10 @@ export function App() {
             <Route element={<AppShell />}>
               <Route path="today" element={<TodayPage />} />
               <Route path="routines" element={<RoutinesPage />} />
+              <Route
+                path="routines/:routineId"
+                element={<RoutineDetailsPage />}
+              />
               <Route path="settings" element={<SettingsPage />} />
               <Route path="create" element={<CreateRoutinePage />} />
             </Route>

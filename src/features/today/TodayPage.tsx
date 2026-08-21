@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useRoutines } from '../../application/RoutineProvider';
+import { scheduleSummary } from '../../domain/routines/schedulePresentation';
 import { useDocumentTitle } from '../../app/useDocumentTitle';
 import { isDueOn } from '../../domain/routines/occurrences';
 import type {
@@ -43,7 +44,7 @@ function RoutineSection({
         <span aria-hidden="true">{routines.length}</span>
       </div>
       <ul className="routine-list">
-        {routines.map(({ routine }) => {
+        {routines.map(({ routine, schedule }) => {
           const pending = pendingRoutineIds.has(routine.id);
           return (
             <li
@@ -67,7 +68,9 @@ function RoutineSection({
               </button>
               <div className="routine-card-copy">
                 <h3>{routine.title}</h3>
-                <p>{completed ? 'Completed today' : 'Every day'}</p>
+                <p>
+                  {completed ? 'Completed today' : scheduleSummary(schedule)}
+                </p>
               </div>
             </li>
           );

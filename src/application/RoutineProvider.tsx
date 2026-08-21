@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { createDailyRoutine } from '../domain/routines/createDailyRoutine';
+import { createRoutine, updateRoutine } from '../domain/routines/saveRoutine';
 import { createCompletion } from '../domain/routines/occurrences';
 import type {
   Completion,
@@ -17,6 +17,7 @@ import type {
   RoutineId,
   RoutineRepository,
   RoutineWithSchedule,
+  SaveRoutineInput,
 } from '../domain/routines/types';
 import {
   currentTimeZone,
@@ -35,6 +36,17 @@ interface RoutineContextValue {
   mutationError?: string;
   mutationNotice?: string;
   createDaily: (title: string) => Promise<RoutineWithSchedule>;
+  createRoutine: (input: SaveRoutineInput) => Promise<RoutineWithSchedule>;
+  updateRoutine: (
+    routineId: RoutineId,
+    input: SaveRoutineInput,
+  ) => Promise<void>;
+  setRoutineStatus: (
+    routineId: RoutineId,
+    status: 'active' | 'paused',
+  ) => Promise<void>;
+  deleteRoutine: (routineId: RoutineId) => Promise<void>;
+  getHistory: (routineId: RoutineId) => Promise<readonly Completion[]>;
   completeToday: (routineId: RoutineId) => Promise<void>;
   undoToday: (routineId: RoutineId) => Promise<void>;
   clearMutationError: () => void;
@@ -117,22 +129,82 @@ export function RoutineProvider({
     };
   }, [clock, currentLocalDate, reload]);
 
-  const createDaily = useCallback(
-    async (title: string) => {
-      const routine = await createDailyRoutine(
-        { title },
-        {
-          repository,
-          now: clock,
-          id: () => crypto.randomUUID(),
-          localDate: toLocalDate,
-          timeZone: currentTimeZone,
-        },
-      );
+  const dependencies = useMemo(
+    () => ({
+      repository,
+      now: clock,
+      id: () => crypto.randomUUID(),
+      localDate: toLocalDate,
+      timeZone: currentTimeZone,
+    }),
+    [clock, repository],
+  );
+
+  const createValue = useCallback(
+    async (input: SaveRoutineInput) => {
+      const routine = await createRoutine(input, dependencies);
       setRoutines((current) => [...current, routine]);
       return routine;
     },
-    [clock, repository],
+    [dependencies],
+  );
+
+  const createDaily = useCallback(
+    (title: string) =>
+      createValue({
+        title,
+        schedule: { kind: 'daily', startLocalDate: toLocalDate(clock()) },
+      }),
+    [clock, createValue],
+  );
+
+  const updateValue = useCallback(
+    async (routineId: RoutineId, input: SaveRoutineInput) => {
+      const current = routines.find(({ routine }) => routine.id === routineId);
+      if (!current) throw new Error('Routine not found.');
+      const value = await updateRoutine(current, input, dependencies);
+      setRoutines((items) =>
+        items.map((item) => (item.routine.id === routineId ? value : item)),
+      );
+    },
+    [dependencies, routines],
+  );
+
+  const setRoutineStatus = useCallback(
+    async (routineId: RoutineId, status: 'active' | 'paused') => {
+      const current = routines.find(({ routine }) => routine.id === routineId);
+      if (!current) return;
+      const value = {
+        ...current,
+        routine: {
+          ...current.routine,
+          status,
+          updatedAt: clock().toISOString(),
+        },
+      };
+      if (!repository.update)
+        throw new Error('Routine updates are unavailable.');
+      await repository.update(value);
+      setRoutines((items) =>
+        items.map((item) => (item.routine.id === routineId ? value : item)),
+      );
+    },
+    [clock, repository, routines],
+  );
+
+  const deleteRoutine = useCallback(
+    async (routineId: RoutineId) => {
+      if (!repository.delete)
+        throw new Error('Routine deletion is unavailable.');
+      await repository.delete(routineId);
+      setRoutines((items) =>
+        items.filter(({ routine }) => routine.id !== routineId),
+      );
+      setCompletions((items) =>
+        items.filter((item) => item.routineId !== routineId),
+      );
+    },
+    [repository],
   );
 
   const setPending = useCallback((routineId: RoutineId, pending: boolean) => {
@@ -228,6 +300,12 @@ export function RoutineProvider({
       mutationError,
       mutationNotice,
       createDaily,
+      createRoutine: createValue,
+      updateRoutine: updateValue,
+      setRoutineStatus,
+      deleteRoutine,
+      getHistory: (routineId: RoutineId) =>
+        repository.listHistory?.(routineId) ?? Promise.resolve([]),
       completeToday,
       undoToday,
       clearMutationError: () => setMutationError(undefined),
@@ -243,6 +321,11 @@ export function RoutineProvider({
       mutationError,
       mutationNotice,
       createDaily,
+      createValue,
+      updateValue,
+      setRoutineStatus,
+      deleteRoutine,
+      repository,
       completeToday,
       undoToday,
       reload,

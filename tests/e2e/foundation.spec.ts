@@ -91,3 +91,46 @@ test('fits a narrow viewport without horizontal overflow', async ({ page }) => {
     page.getByRole('main').getByRole('link', { name: 'Create a routine' }),
   ).toBeVisible();
 });
+
+test('manages an interval routine and its completion history', async ({
+  page,
+}) => {
+  await page.getByRole('button', { name: 'Get started' }).click();
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: 'Create a routine' })
+    .click();
+  await page.getByLabel('Routine name').fill('Change the sheets');
+  await page.getByLabel('Every N days').check();
+  await page.getByLabel('Number of days').fill('3');
+  await expect(page.getByText(/Every 3 days, starting/)).toBeVisible();
+  await page.getByRole('button', { name: 'Save routine' }).click();
+  await page
+    .getByRole('button', { name: 'Mark Change the sheets done' })
+    .click();
+  await page.getByRole('link', { name: 'Routines' }).click();
+  await page.getByRole('link', { name: 'Change the sheets' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Recent history' }),
+  ).toBeVisible();
+  await expect(page.getByText('Completed', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Pause routine' }).click();
+  await expect(page.getByText('Paused', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Resume routine' }).click();
+  await page.getByRole('button', { name: 'Edit routine' }).click();
+  await page.getByLabel('Routine name').fill('Fresh sheets');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Fresh sheets' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Delete routine' }).click();
+  await page.getByRole('button', { name: 'Keep routine' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Fresh sheets' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Delete routine' }).click();
+  await page.getByRole('button', { name: 'Delete permanently' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'No routines yet' }),
+  ).toBeVisible();
+});

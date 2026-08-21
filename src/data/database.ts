@@ -1,16 +1,12 @@
 import Dexie, { type Table } from 'dexie';
-import type {
-  Completion,
-  DailySchedule,
-  Routine,
-} from '../domain/routines/types';
+import type { Completion, Schedule, Routine } from '../domain/routines/types';
 import { StorageError } from './storageError';
 
 export const DATABASE_VERSION = 2;
 
 export class NoForgetsDatabase extends Dexie {
   routines!: Table<Routine, string>;
-  schedules!: Table<DailySchedule, string>;
+  schedules!: Table<Schedule, string>;
   completions!: Table<Completion, string>;
 
   private readonly storageErrorListeners = new Set<

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useRoutines } from '../../application/RoutineProvider';
 import { useDocumentTitle } from '../../app/useDocumentTitle';
+import { scheduleSummary } from '../../domain/routines/schedulePresentation';
 import { formatLocalDate } from '../../services/date';
 
 export default function RoutinesPage() {
@@ -21,7 +22,7 @@ export default function RoutinesPage() {
       )}
       {loading ? (
         <p role="status">Loading routines…</p>
-      ) : routines.length > 0 ? (
+      ) : routines.length ? (
         <section
           className="routine-section"
           aria-labelledby="all-routines-title"
@@ -35,11 +36,16 @@ export default function RoutinesPage() {
               <li className="routine-card" key={routine.id}>
                 <span className="routine-dot" aria-hidden="true" />
                 <div>
-                  <h3>{routine.title}</h3>
+                  <h3>
+                    <Link to={`/routines/${routine.id}`}>{routine.title}</Link>
+                  </h3>
                   <p>
-                    Every day · Started{' '}
+                    {scheduleSummary(schedule)} · Started{' '}
                     {formatLocalDate(schedule.startLocalDate)}
                   </p>
+                  {routine.status === 'paused' && (
+                    <span className="status-badge">Paused</span>
+                  )}
                 </div>
               </li>
             ))}
